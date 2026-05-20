@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS | Adaptive Emergency & Guardian Intelligence System</title>
+    <style>
+:root {
+    /* Color Palette */
+    --bg-base: #000000;
+    --primary: #00F0FF;
+    --primary-glow: rgba(0, 240, 255, 0.4);
+    --secondary: #7000FF;
+    --secondary-glow: rgba(112, 0, 255, 0.4);
+    --accent: #FF0055;
+    --text-main: #FFFFFF;
+    --text-muted: #9BA1B0;
+    
+    /* Glassmorphism */
+    --glass-bg: rgba(16, 18, 27, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.03);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    
+    /* Transitions */
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* --- Ambient Animated Background --- */
+.ambient-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    overflow: hidden;
+    background: #000000;
+}
+
+.glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.25;
+    animation: float 20s infinite ease-in-out alternate;
+}
+
+.primary-orb {
+    top: -10%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: var(--primary);
+    animation-delay: 0s;
+}
+
+.secondary-orb {
+    bottom: -20%;
+    left: -10%;
+    width: 800px;
+    height: 800px;
+    background: var(--secondary);
+    animation-delay: -5s;
+}
+
+.accent-orb {
+    top: 40%;
+    left: 40%;
+    width: 400px;
+    height: 400px;
+    background: var(--accent);
+    opacity: 0.3;
+    animation-delay: -10s;
+}
+
+@keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(100px, 50px) scale(1.2); }
+}
+
+/* --- Layout --- */
+.app-container {
+    display: flex;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+    gap: 2rem;
+    position: relative;
+}
+
+/* --- Glass Panel Utility --- */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: var(--glass-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    z-index: 1;
+}
+
+/* --- Sidebar Navigation --- */
+.sidebar {
+    width: 280px;
+    height: calc(100vh - 4rem);
+    position: sticky;
+    top: 2rem;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.logo-icon {
+    font-size: 2.5rem;
+    color: var(--primary);
+    filter: drop-shadow(0 0 10px var(--primary-glow));
+}
+
+.brand h1 {
+    font-weight: 900;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #fff, #9BA1B0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-link:hover {
+    color: var(--text-main);
+    background: var(--glass-highlight);
+    transform: translateX(5px);
+}
+
+.nav-link.active {
+    color: var(--primary);
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+.nav-link.active .material-symbols-outlined {
+    font-variation-settings: 'FILL' 1;
+}
+
+/* --- Main Content Area --- */
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* --- Hero Section --- */
+.hero {
+    padding: 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+.badge {
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border-radius: 100px;
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+}
+
+.text-gradient {
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 20px rgba(112, 0, 255, 0.3));
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    max-width: 800px;
+    font-weight: 300;
+}
+
+/* --- Sections Common --- */
+.doc-section {
+    padding: 3rem;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.section-icon {
+    font-size: 2rem;
+    color: var(--secondary);
+    background: rgba(112, 0, 255, 0.1);
+    padding: 0.5rem;
+    border-radius: 12px;
+}
+
+.doc-section h3 {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.section-description {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+/* --- Grid Cards (Overview & AI) --- */
+.grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.tech-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    border-radius: 16px;
+    transition: var(--transition-smooth);
+    position: relative;
+}
+
+.tech-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--primary);
+    box-shadow: 0 10px 30px var(--primary-glow);
+}
+
+.card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.card-icon .material-symbols-outlined {
+    color: white;
+    font-size: 1.5rem;
+}
+
+.tech-card h4 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.tech-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.grid-cards.minimal .tech-card:hover {
+    border-color: var(--secondary);
+    box-shadow: 0 10px 30px var(--secondary-glow);
+}
+
+/* --- Architecture Split --- */
+.architecture-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+}
+
+.arch-panel {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.arch-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 4px; height: 100%;
+}
+
+.arch-panel.citizen::before { background: var(--primary); }
+.arch-panel.responder::before { background: var(--accent); }
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.arch-panel.citizen .panel-header { color: var(--primary); }
+.arch-panel.responder .panel-header { color: var(--accent); }
+
+.feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.feature-list .material-symbols-outlined {
+    font-size: 1.2rem;
+    color: var(--text-main);
+}
+
+/* --- Features Showcase --- */
+.feature-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.feature-item {
+    display: flex;
+    gap: 2rem;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    transition: var(--transition-smooth);
+}
+
+.feature-item:hover {
+    background: rgba(255,255,255,0.04);
+    transform: translateX(10px);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.feature-icon-wrapper {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255, 0, 85, 0.1);
+    border: 1px solid rgba(255, 0, 85, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+}
+
+.feature-details h4 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+
+.feature-details p {
+    color: var(--text-muted);
+}
+
+/* --- Code Blocks --- */
+.code-block-wrapper {
+    background: #1A1C23;
+    border-radius: 12px;
+    border: 1px solid #2A2D35;
+    overflow: hidden;
+    position: relative;
+}
+
+.code-header {
+    background: #14161C;
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #2A2D35;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.lang-badge {
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--primary);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+}
+
+pre[class*="language-"] {
+    margin: 0 !important;
+    padding: 1.5rem !important;
+    background: transparent !important;
+    border: none !important;
+    text-shadow: none !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.9rem !important;
+    line-height: 1.5 !important;
+}
+
+code[class*="language-"], pre[class*="language-"] {
+    color: #E2E8F0 !important;
+}
+
+/* --- Animations --- */
+.fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- Responsive --- */
+@media (max-width: 1024px) {
+    .app-container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        top: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+    }
+    .nav-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    .architecture-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .feature-item {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .hero {
+        padding: 2rem;
+    }
+}
+    </style>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- PrismJS for Code Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+</head>
+<body>
+    <div class="ambient-background">
+        <div class="glow-orb primary-orb"></div>
+        <div class="glow-orb secondary-orb"></div>
+        <div class="glow-orb accent-orb"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <span class="material-symbols-outlined logo-icon">shield</span>
+                <h1>AEGIS</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="#overview" class="nav-link active"><span class="material-symbols-outlined">dashboard</span> Overview</a>
+                <a href="#architecture" class="nav-link"><span class="material-symbols-outlined">architecture</span> Architecture</a>
+                <a href="#topography" class="nav-link"><span class="material-symbols-outlined">layers</span> Topography</a>
+                <a href="#features" class="nav-link"><span class="material-symbols-outlined">bolt</span> Features</a>
+                <a href="#ai-cloud" class="nav-link"><span class="material-symbols-outlined">memory</span> AI & Cloud</a>
+                <a href="#code" class="nav-link"><span class="material-symbols-outlined">code</span> Code Snippet</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            
+            <header class="hero glass-panel">
+                <div class="hero-content">
+                    <div class="badge">Technical Documentation</div>
+                    <h2 class="hero-title">Adaptive Emergency &<br><span class="text-gradient">Guardian Intelligence System</span></h2>
+                    <p class="hero-subtitle">Next-generation cross-platform response architecture integrating real-time telemetry, spatial AI clustering, and decentralized communication meshes.</p>
+                </div>
+            </header>
+
+            <!-- Section 1: Overview -->
+            <section id="overview" class="doc-section glass-panel fade-in">
+                <div class="section-header">
+                    <span class="material-symbols-outlined section-icon">dashboard</span>
+                    <h3>1. System Overview & Core Technical Stack</h3>
+                </div>
+                <div class="grid-cards">
+                    <div class="tech-card">
+                        <div class="card-icon"><span class="material-symbols-outlined">smartphone</span></div>
+                        <h4>Client Framework</h4>
+                        <p><strong>Flutter SDK & Dart</strong>. High-performance, single reactive codebase compiled to native ARM machine code for iOS and Android.</p>
+                    </div>
+                    <div class="tech-card">
+                        <div class="card-icon"><span class="material-symbols-outlined">cloud</span></div>
+                        <h4>Backend-as-a-Service</h4>
+                        <p><strong>Supabase</strong> infrastructure handling authentication, database provisioning, edge functions, and object storage.</p>
+                    </div>
+                    <div class="tech-card">
+                        <div class="card-icon"><span class="material-symbols-outlined">database</span></div>
+                        <h4>Relational Database</h4>
+                        <p><strong>PostgreSQL & PostGIS</strong>. Tightly integrated to compute complex geospatial query matrices and polygon intersections.</p>
+                    </div>
+                    <div class="tech-card">
+                        <div class="card-icon"><span class="material-symbols-outlined">sync_alt</span></div>
+                        <h4>Event Streaming</h4>
+                        <p><strong>PostgreSQL CDC</strong> pipelines managed over persistent network WebSockets for sub-second data synchronization.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Architecture -->
+            <section id="architecture" class="doc-section glass-panel fade-in">
+                <div class="section-header">
+                    <span class="material-symbols-outlined section-icon">architecture</span>
+                    <h3>2. Dual-Portal Architecture & Access Control</h3>
+                </div>
+                <p class="section-description">Structural multi-role isolation layer enforced directly via Supabase Auth JWTs and granular PostgreSQL Row-Level Security (RLS) policies.</p>
+                
+                <div class="architecture-split">
+                    <div class="arch-panel citizen">
+                        <div class="panel-header">
+                            <span class="material-symbols-outlined">person</span>
+                            <h4>Citizen Portal</h4>
+                        </div>
+                        <ul class="feature-list">
+                            <li><span class="material-symbols-outlined">check_circle</span> MFA & SSO authentication pipelines</li>
+                            <li><span class="material-symbols-outlined">check_circle</span> Manages telemetry and encrypted location packets</li>
+                            <li><span class="material-symbols-outlined">check_circle</span> Ephemeral communication loops to responders</li>
+                            <li><span class="material-symbols-outlined">lock</span> <strong>RLS:</strong> Strict isolation matching JWT sub-claims</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="arch-panel responder">
+                        <div class="panel-header">
+                            <span class="material-symbols-outlined">local_police</span>
+                            <h4>Response Team Portal</h4>
+                        </div>
+                        <ul class="feature-list">
+                            <li><span class="material-symbols-outlined">check_circle</span> Restricted to verified first responders</li>
+                            <li><span class="material-symbols-outlined">check_circle</span> Global active crisis tables & proximity mapping</li>
+                            <li><span class="material-symbols-outlined">check_circle</span> Situational dispatch & status override controls</li>
+                            <li><span class="material-symbols-outlined">lock</span> <strong>RLS:</strong> Elevated read/write via RBAC tokens</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Topography -->
+            <section id="topography" class="doc-section glass-panel fade-in">
+                <div class="section-header">
+                    <span class="material-symbols-outlined section-icon">layers</span>
+                    <h3>3. Technical System Topography</h3>
+                </div>
+                <div class="code-block-wrapper">
+                    <pre><code class="language-plaintext">[ PRESENTATION TIER ]
+   ├── Map Viewports (Flutter Map / Mapbox GL)
+   ├── Authentication Context Providers (Riverpod / Bloc)
+   └── Dynamic Form Controllers & State Management
+
+          ⬇ (Event Triggers & State Dispatches) ⬇
+
+[ APPLICATION LOGIC TIER ]
+   ├── Asynchronous Dart StreamControllers (Event Routing)
+   ├── Native Geolocator Hooks (Polling high-accuracy GPS Arrays)
+   └── Offline Persistence (SQLite/Hive caching critical security tables)
+
+          ⬇ (Data Marshalling & Network Routing) ⬇
+
+[ DATA GATEWAY TIER ]
+   ├── Supabase REST HTTP Endpoints (Stateless CRUD)
+   ├── WebSocket Real-time Channels (Persistent CDC streams)
+   └── RPC (Remote Procedure Call) Database Triggers
+
+          ⬇ (Storage & Compute Execution) ⬇
+
+[ DATA PERSISTENCE TIER ]
+   ├── PostgreSQL Relational Rows & PostGIS Spatial Data
+   ├── Isolated Row-Level Security (RLS) Evaluation Engine
+   └── Object Storage (Uncompressed media binary buckets)</code></pre>
+                </div>
+            </section>
+
+            <!-- Section 4: Features -->
+            <section id="features" class="doc-section glass-panel fade-in">
+                <div class="section-header">
+                    <span class="material-symbols-outlined section-icon">bolt</span>
+                    <h3>4. Technical Feature Breakdown</h3>
+                </div>
+                <div class="feature-showcase">
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">emergency</span></div>
+                        <div class="feature-details">
+                            <h4>One-Tap SOS</h4>
+                            <p>Hold the SOS button for 2 seconds. Your location, battery level, and user ID are sent right away. Help teams get an active rescue alert fast.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">mic</span></div>
+                        <div class="feature-details">
+                            <h4>Voice Emergency Trigger</h4>
+                            <p>Say a safe word or tap the mic to start an alert. Speech is checked on the device, then help is called with your live GPS—hands-free when you cannot type.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">radar</span></div>
+                        <div class="feature-details">
+                            <h4>Live Risk Map</h4>
+                            <p>See danger zones and nearby incidents on the map. Hot spots group by risk level so you know where it is safer to go.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">cloud</span></div>
+                        <div class="feature-details">
+                            <h4>Live Weather Updates</h4>
+                            <p>Get real-time weather for your area—rain, storms, floods, and wind. Warnings show on the map and can raise risk scores for responders.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">local_hospital</span></div>
+                        <div class="feature-details">
+                            <h4>Nearby Help on the Map</h4>
+                            <p>Find hospitals, rescue teams, medical clinics, and shelters close to you. Tap a pin for directions and basic info when you need a safe place fast.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">notifications_active</span></div>
+                        <div class="feature-details">
+                            <h4>Crisis Radar &amp; Alerts</h4>
+                            <p>Your area is watched for trouble. When things are calm, Crisis Radar stays on and ready. You get alerts for new emergencies, rescues, and serious hazards—and can tap <strong>Load Regional Feeds</strong> to pull the latest updates.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon-wrapper"><span class="material-symbols-outlined">forum</span></div>
+                        <div class="feature-details">
+                            <h4>Responder Chat</h4>
+                            <p>Chat with rescue teams in real time. Messages sync live, and push alerts wake the app if it is in the background.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: AI & Cloud -->
+            <section id="ai-cloud" class="doc-section glass-panel fade-in">
+                <div class="section-header">
+                    <span class="material-symbols-outlined section-icon">memory</span>
+                    <h3>5. Artificial Intelligence & Cloud Integration Matrix</h3>
+                </div>
+                <div class="grid-cards minimal">
+                    <div class="tech-card">
+                        <h4 class="text-gradient">AI Integration Layer</h4>
+                        <p>Interfaces with LLM APIs for text report intent parsing, automatic hazard classification, severity risk scoring, and brief summaries.</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4 class="text-gradient">Supabase Edge Gateway</h4>
+                        <p>Directs analytical storage, spatial layers, profile identity vectors, and acts as a central hub routing webhooks to edge functions.</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4 class="text-gradient">FCM High-Priority Engine</h4>
+                        <p>Manages background data payloads to wake up device listeners and bypass Do-Not-Disturb modes for regional emergencies.</p>
+                    </div>
+                    <div class="tech-card">
+                        <h4 class="text-gradient">Geo-Data Matrices</h4>
+                        <p>Intercepts real-time weather alerts and mapping layers to calculate clear transit routes around active obstacle blocks.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 6: Code -->
+            <section id="code" class="doc-section glass-panel fade-in">
+                <div class="section-header">
+                    <span class="material-symbols-outlined section-icon">code</span>
+                    <h3>6. Technical Data Subscription Code Snippet</h3>
+                </div>
+                <div class="code-block-wrapper">
+                    <div class="code-header">
+                        <span class="filename">aegis_incident_sync_controller.dart</span>
+                        <span class="lang-badge">Dart</span>
+                    </div>
+                    <pre><code class="language-dart">import 'dart:async';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class AegisIncidentSyncController {
+  final SupabaseClient _supabaseClient = Supabase.instance.client;
+  StreamSubscription<List<Map<String, dynamic>>>? _incidentSubscription;
+
+  // Stream controller to broadcast parsed incident states to the UI layer
+  final StreamController<List<IncidentModel>> _incidentStreamController =
+      StreamController<List<IncidentModel>>.broadcast();
+
+  Stream<List<IncidentModel>> get incidentStream =>
+      _incidentStreamController.stream;
+
+  /// Initializes the WebSocket connection and subscribes to PostgreSQL CDC events.
+  void initializeSync(String responderRegionPolygon) {
+    // Target the 'incidents' table in the public schema
+    _incidentSubscription = _supabaseClient
+        .from('incidents')
+        .stream(primaryKey: ['id'])
+        .listen(
+      (List<Map<String, dynamic>> payload) {
+        try {
+          final incidents = payload
+              .map((json) => IncidentModel.fromJson(json))
+              .toList();
+
+          _incidentStreamController.add(incidents);
+          print('AEGIS: Successfully synced ${incidents.length} active incidents.');
+        } catch (e, stackTrace) {
+          print('AEGIS: Payload parsing failure - $e');
+          _incidentStreamController.addError(e, stackTrace);
+        }
+      },
+      onError: (error) {
+        print('AEGIS: Real-time channel disconnected - $error');
+      },
+      cancelOnError: false,
+    );
+  }
+
+  void dispose() {
+    _incidentSubscription?.cancel();
+    _incidentStreamController.close();
+  }
+}</code></pre>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-dart.min.js"></script>
+    <script>
+        // Smooth Scrolling and Active Link State
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Update active nav link based on scroll position
+                    const id = entry.target.getAttribute('id');
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
